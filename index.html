@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CB·유상증자·워런트 희석 시뮬레이터 | 지분 희석률·오버행·평단가 계산</title>
+<meta name="description" content="전환사채(CB)·신주인수권부사채(BW)·워런트·유상증자가 발행주식수와 내 지분을 얼마나 깎는지 슬라이더로 즉시 시뮬레이션합니다. 리픽싱·전환 비율별 희석률, 오버행 물량, 이론 주가, 본전까지 필요한 상승률을 무료로 계산하세요.">
+<meta name="keywords" content="희석률 계산기,CB 전환사채 희석,유상증자 희석률,워런트 오버행,리픽싱 계산,전환가액 조정,발행주식수 증가,지분 희석 시뮬레이터,오버행 물량,평단가 본전 계산,주식 희석 계산">
+<meta name="author" content="희석 시뮬레이터">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#5b5bd6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080b14" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://yunhaer.github.io/dilution-sim/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b5bd6'/%3E%3Crect x='15' y='14' width='10' height='36' rx='3' fill='%23fff'/%3E%3Crect x='30' y='14' width='10' height='36' rx='3' fill='%23fff' opacity='.55'/%3E%3Crect x='45' y='14' width='4' height='36' rx='2' fill='%23f59e0b'/%3E%3C/svg%3E">
+
+<!-- Open Graph / SNS 공유 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="희석 시뮬레이터">
+<meta property="og:title" content="CB·유상증자·워런트 희석 시뮬레이터">
+<meta property="og:description" content="공시 한 줄이 내 지분을 몇 %까지 깎는지 직접 돌려보세요. 리픽싱·전환 비율 슬라이더로 희석률, 오버행, 이론 주가, 본전까지 필요한 상승률을 즉시 확인.">
+<meta property="og:image" content="https://yunhaer.github.io/dilution-sim/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://yunhaer.github.io/dilution-sim/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CB·유상증자·워런트 희석 시뮬레이터">
+<meta name="twitter:description" content="희석률·오버행·이론 주가·본전가를 슬라이더로 즉시 계산하는 무료 웹 도구.">
+<meta name="twitter:image" content="https://yunhaer.github.io/dilution-sim/og-image.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "CB·유상증자·워런트 희석 시뮬레이터",
+      "url": "https://yunhaer.github.io/dilution-sim/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All",
+      "inLanguage": "ko",
+      "description": "전환사채(CB), 신주인수권부사채(BW), 워런트, 유상증자가 발행주식수와 기존 주주 지분을 얼마나 희석시키는지 계산하는 무료 시뮬레이터. 리픽싱·전환 비율 슬라이더, 오버행 물량, 시가총액 불변 가정의 이론 주가, 평단가 본전까지 필요한 상승률을 제공합니다.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "featureList": [
+        "유상증자·CB·워런트 복수 이벤트 동시 시뮬레이션",
+        "리픽싱(전환가액 조정) 70~100% 슬라이더",
+        "전환·행사 비율 0~100% 실시간 반영",
+        "기존 주주 지분 희석률과 발행주식수 증가폭",
+        "오버행(매도 대기 물량) 가격 구간별 경고",
+        "시가총액 불변 가정 이론 주가와 내 평단가 비교",
+        "원화·달러 통화 전환"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "전환사채(CB) 전환은 왜 주가에 부담이 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CB가 주식으로 전환되면 발행주식수가 늘어나 기존 주주의 지분율이 낮아집니다. 같은 시가총액이라면 주당 가치는 발행주식수 증가율만큼 떨어집니다. 또 전환된 주식은 언제든 시장에 매도될 수 있어 오버행(매도 대기 물량)으로 작용합니다. 전환가액이 낮을수록(리픽싱될수록) 전환되는 주식 수가 많아져 희석과 오버행이 함께 커집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "지분 희석률은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "희석률 = 신규 발행 주식수 ÷ (기존 발행주식수 + 신규 발행 주식수) × 100입니다. 예를 들어 발행주식수 2,000만 주인 회사가 30억 원 CB를 전환가 3,500원에 발행하면 857만 주가 새로 생겨 희석률은 857만 ÷ 2,857만 = 30%가 됩니다. 기존 주주 1인의 지분율도 같은 비율(1 − 기존 주식수 ÷ 희석 후 주식수)만큼 낮아집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "리픽싱(전환가액 조정)은 무엇이고 왜 중요한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "리픽싱은 주가가 하락할 때 CB의 전환가액을 시가에 맞춰 낮춰 주는 조건입니다. 전환가액이 낮아지면 같은 발행금액으로 더 많은 주식으로 전환되므로 희석률이 커집니다. 통상 전환가액의 70~100% 범위에서 조정되며, 이 시뮬레이터에서는 조정률 슬라이더로 70%(하한)부터 100%(조정 없음)까지 움직여 희석 충격을 비교할 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "오버행(매도 대기 물량)은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "오버행은 아직 주식으로 바뀌지 않았지만 전환·행사가격 조건이 맞으면 곧 시장에 풀릴 수 있는 물량입니다. 이 도구는 CB·BW·워런트의 반영 신주를 희석 후 발행주식수로 나눈 비율을 오버행 비중으로 표시하고, 가격 구간별로 몇 주가 매도 대기 상태가 되는지 레더로 보여줍니다. 유상증자 신주는 이미 발행되어 유통되는 물량이므로 오버행에서 제외합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "시가총액 불변 가정의 이론 주가는 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "희석 후 이론가 = 희석 전 시가총액 ÷ 희석 후 발행주식수입니다. 시장이 회사의 가치를 그대로 평가한다고 가정할 때 주당 가치가 얼마로 낮아지는지 보여주는 기준선입니다. 실제로는 증자 대금이 회사에 들어오면 가치가 달라지므로, 이 도구는 유상증자 납입금과 워런트 행사대금을 더한 '자금 유입 반영가'도 함께 표시합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "희석되면 내 평단가와 본전 가격은 어떻게 달라지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "내 평단가 자체는 변하지 않지만, 희석으로 주가 기준선이 낮아지면 본전까지 필요한 상승률은 커집니다. 이 도구는 희석 전 필요 상승률과 희석 후 이론가 기준 필요 상승률을 나란히 보여주므로, 유증·CB 공시를 보고 물타기 여부를 판단할 때 기준으로 쓸 수 있습니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<style>
+  *,*::before,*::after{ box-sizing:border-box; }
+  :root{
+    --bg:#f4f5fb;
+    --bg-2:#e9ecf8;
+    --card:#ffffff;
+    --card-2:#f7f8fd;
+    --text:#0d1424;
+    --soft:#33405a;
+    --muted:#6b7890;
+    --border:#e3e8f2;
+    --border-2:#ccd5e6;
+    --primary:#5b5bd6;
+    --primary-2:#7c3aed;
+    --primary-soft:#eef0ff;
+    --new:#d97706;
+    --new-soft:#fff5e5;
+    --danger:#e11d48;
+    --warn:#c2410c;
+    --ok:#047857;
+    --shadow:0 1px 2px rgba(13,20,36,.05), 0 18px 40px -26px rgba(13,20,36,.45);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#080b14;
+      --bg-2:#0c1222;
+      --card:#101827;
+      --card-2:#162134;
+      --text:#e9eefb;
+      --soft:#c2cee5;
+      --muted:#8e9fbd;
+      --border:#22304a;
+      --border-2:#33445f;
+      --primary:#8b8bff;
+      --primary-2:#a78bfa;
+      --primary-soft:#1b2140;
+      --new:#fbbf24;
+      --new-soft:#372a0c;
+      --danger:#fb7185;
+      --warn:#fbbf24;
+      --ok:#34d399;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 22px 44px -28px rgba(0,0,0,.8);
+    }
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--text); line-height:1.65;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,"Segoe UI",sans-serif;
+    background-image:radial-gradient(1000px 460px at 12% -8%, var(--bg-2), transparent 70%), radial-gradient(760px 420px at 100% 0%, var(--primary-soft), transparent 65%);
+    background-repeat:no-repeat;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 16px; }
+  .skip{ position:absolute; left:-9999px; }
+  .skip:focus{ left:8px; top:8px; z-index:50; background:var(--card); padding:8px 12px; border-radius:10px; }
+  a{ color:var(--primary); }
+
+  /* ── header ── */
+  .site-header{ position:sticky; top:0; z-index:30; backdrop-filter:blur(10px); background:var(--bg); background:color-mix(in srgb, var(--bg) 82%, transparent); border-bottom:1px solid var(--border); }
+  .header-inner{ display:flex; align-items:center; justify-content:space-between; gap:12px; height:56px; }
+  .brand{ display:inline-flex; align-items:center; gap:8px; font-weight:800; letter-spacing:-.02em; color:var(--text); text-decoration:none; font-size:.98rem; }
+  .brand .mark{ width:26px; height:26px; border-radius:8px; background:var(--primary); display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:.8rem; }
+  .header-note{ font-size:.74rem; color:var(--muted); font-weight:700; }
+
+  /* ── hero ── */
+  .hero{ padding:26px 0 6px; }
+  .eyebrow{ display:inline-block; margin:0 0 10px; font-size:.74rem; font-weight:800; letter-spacing:.06em; color:var(--primary); background:var(--primary-soft); border:1px solid var(--border-2); border:1px solid color-mix(in srgb, var(--primary) 26%, transparent); padding:5px 10px; border-radius:999px; }
+  h1{ font-size:clamp(1.5rem, 4.4vw, 2.15rem); line-height:1.34; letter-spacing:-.035em; margin:0 0 10px; font-weight:800; }
+  h1 .accent{ background:linear-gradient(100deg, var(--primary), var(--primary-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ margin:0 0 14px; color:var(--soft); font-size:.94rem; max-width:62ch; }
+  .chips{ display:flex; flex-wrap:wrap; gap:7px; list-style:none; padding:0; margin:0; }
+  .chips li{ font-size:.76rem; font-weight:700; color:var(--soft); background:var(--card); border:1px solid var(--border); padding:5px 10px; border-radius:999px; }
+
+  /* ── presets ── */
+  .presets{ margin:20px 0 4px; }
+  .presets-title{ margin:0 0 8px; font-size:.76rem; font-weight:800; color:var(--muted); letter-spacing:.02em; }
+  .preset-row{ display:grid; grid-template-columns:repeat(3, 1fr); gap:9px; }
+  .preset{
+    text-align:left; cursor:pointer; border:1px solid var(--border-2); background:var(--card);
+    border-radius:13px; padding:11px 12px; display:grid; gap:2px; transition:border-color .15s, transform .1s, box-shadow .15s;
+    font-family:inherit; color:var(--text);
+  }
+  .preset strong{ font-size:.86rem; letter-spacing:-.02em; }
+  .preset span{ font-size:.72rem; color:var(--muted); font-weight:600; }
+  .preset:hover{ border-color:var(--primary); }
+  .preset:active{ transform:translateY(1px); }
+  .preset[aria-pressed="true"]{ border-color:var(--primary); background:var(--primary-soft); box-shadow:0 0 0 3px rgba(91,91,214,.16); box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent); }
+  @media (max-width:640px){ .preset-row{ grid-template-columns:1fr; } }
+
+  /* ── cards ── */
+  .card{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; margin:14px 0; }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:4px; }
+  h2{ font-size:1rem; margin:0; letter-spacing:-.025em; display:flex; align-items:center; gap:8px; font-weight:800; }
+  h2 .num{ width:22px; height:22px; border-radius:7px; background:var(--primary); color:#fff; font-size:.76rem; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  h3{ font-size:.86rem; margin:0 0 10px; letter-spacing:-.02em; color:var(--soft); font-weight:800; }
+  .hint{ margin:6px 0 12px; font-size:.76rem; color:var(--muted); }
+
+  /* ── fields ── */
+  .fields{ display:grid; gap:10px; margin-top:12px; }
+  .f2{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .f3{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .f4{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+  @media (max-width:820px){ .f4{ grid-template-columns:repeat(2, minmax(0,1fr)); } .f3{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width:460px){ .f4,.f3,.f2{ grid-template-columns:1fr; } }
+  .field{ display:block; min-width:0; }
+  .field-label{ display:block; font-size:.74rem; font-weight:800; color:var(--muted); margin-bottom:5px; letter-spacing:.01em; }
+  .field-hint{ display:block; margin-top:4px; font-size:.7rem; color:var(--muted); min-height:1em; }
+  .input-wrap{ display:flex; align-items:center; gap:6px; background:var(--card-2); border:1px solid var(--border-2); border-radius:11px; padding:0 10px; transition:border-color .15s, box-shadow .15s; }
+  .input-wrap:focus-within{ border-color:var(--primary); box-shadow:0 0 0 3px rgba(91,91,214,.18); box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+  .input-wrap input{
+    border:0; background:transparent; width:100%; min-width:0; padding:10px 0; color:var(--text);
+    font-family:inherit; font-size:1rem; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em;
+  }
+  .input-wrap input:focus{ outline:none; }
+  .input-wrap input::placeholder{ color:var(--muted); font-weight:600; }
+  .unit{ font-size:.76rem; font-weight:800; color:var(--muted); flex:none; }
+  input[type=range]{ width:100%; accent-color:var(--primary); margin:6px 0 2px; }
+
+  /* ── segmented ── */
+  .seg{ display:inline-flex; background:var(--card-2); border:1px solid var(--border); border-radius:11px; padding:3px; gap:2px; }
+  .seg button{ border:0; background:transparent; color:var(--muted); font-family:inherit; font-size:.78rem; font-weight:800; padding:6px 10px; border-radius:8px; cursor:pointer; white-space:nowrap; }
+  .seg button[aria-pressed="true"]{ background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(13,20,36,.14); }
+  .seg-sm button{ font-size:.72rem; padding:5px 8px; }
+
+  /* ── buttons ── */
+  .btn{ font-family:inherit; font-weight:800; font-size:.82rem; border-radius:11px; padding:9px 13px; cursor:pointer; border:1px solid var(--border-2); background:var(--card); color:var(--text); display:inline-flex; align-items:center; gap:6px; }
+  .btn:hover{ border-color:var(--primary); color:var(--primary); }
+  .btn-sm{ font-size:.76rem; padding:7px 10px; border-radius:9px; }
+  .btn-primary{ background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn-primary:hover{ color:#fff; filter:brightness(1.06); }
+  .btn-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .add-row{ display:flex; gap:6px; flex-wrap:wrap; }
+
+  /* ── event cards ── */
+  .events{ display:grid; gap:11px; }
+  .events:empty::after{ content:"아직 이벤트가 없습니다. 위의 + 유상증자 / + CB / + 워런트로 추가하세요."; display:block; padding:18px; text-align:center; font-size:.82rem; color:var(--muted); border:1px dashed var(--border-2); border-radius:12px; }
+  .ev{ border:1px solid var(--border); border-radius:13px; padding:12px; background:var(--card-2); }
+  .ev-head{ display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .ev-tag{ font-size:.68rem; font-weight:900; letter-spacing:.02em; padding:3px 8px; border-radius:7px; color:#fff; flex:none; }
+  .tag-r{ background:var(--primary); }
+  .tag-c{ background:var(--danger); }
+  .tag-w{ background:var(--warn); }
+  .ev-name{ flex:1; min-width:0; border:0; background:transparent; color:var(--text); font-family:inherit; font-size:.86rem; font-weight:800; padding:4px 0; }
+  .ev-name:focus{ outline:none; border-bottom:1px solid var(--primary); }
+  .ev-del{ margin-left:auto; border:1px solid var(--border-2); background:var(--card); color:var(--muted); width:28px; height:28px; border-radius:8px; cursor:pointer; font-size:.8rem; line-height:1; flex:none; }
+  .ev-del:hover{ color:var(--danger); border-color:var(--danger); }
+  .ev-row{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .slider-row{ margin-top:10px; }
+  .slider-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+  .slider-head output{ font-size:.86rem; font-weight:900; color:var(--primary); font-variant-numeric:tabular-nums; }
+  .slider-scale{ display:flex; justify-content:space-between; font-size:.68rem; color:var(--muted); font-weight:700; }
+  .ev-out{ margin:10px 0 0; padding:9px 10px; border-radius:9px; background:var(--card); border:1px solid var(--border); font-size:.76rem; color:var(--soft); font-weight:700; line-height:1.55; }
+  .ev-out .warn{ color:var(--danger); }
+  .unit-chip{ font-size:.66rem; font-weight:800; color:var(--primary); background:var(--primary-soft); border-radius:6px; padding:1px 5px; }
+
+  /* ── KPI ── */
+  .kpis{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+  @media (max-width:820px){ .kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width:400px){ .kpis{ grid-template-columns:1fr; } }
+  .kpi{ background:var(--card); border:1px solid var(--border); border-radius:13px; padding:12px; min-height:92px; display:flex; flex-direction:column; gap:2px; }
+  .k-head{ display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .k-label{ font-size:.72rem; font-weight:800; color:var(--muted); }
+  .k-val{ font-size:1.32rem; font-weight:900; letter-spacing:-.035em; font-variant-numeric:tabular-nums; line-height:1.25; }
+  .k-sub{ font-size:.72rem; color:var(--muted); font-weight:700; line-height:1.45; }
+  .kpi.is-danger .k-val{ color:var(--danger); }
+  .kpi.is-warn .k-val{ color:var(--warn); }
+  .kpi.is-ok .k-val{ color:var(--ok); }
+  .badge{ font-size:.66rem; font-weight:900; padding:2px 7px; border-radius:999px; border:1px solid transparent; white-space:nowrap; }
+  .b-danger{ color:var(--danger); background:rgba(225,29,72,.10); background:color-mix(in srgb, var(--danger) 12%, transparent); border-color:rgba(225,29,72,.30); border-color:color-mix(in srgb, var(--danger) 30%, transparent); }
+  .b-warn{ color:var(--warn); background:rgba(194,65,12,.10); background:color-mix(in srgb, var(--warn) 12%, transparent); border-color:rgba(194,65,12,.30); border-color:color-mix(in srgb, var(--warn) 30%, transparent); }
+  .b-mid{ color:var(--primary); background:var(--primary-soft); border-color:var(--border-2); border-color:color-mix(in srgb, var(--primary) 26%, transparent); }
+  .b-ok{ color:var(--ok); background:rgba(4,120,87,.10); background:color-mix(in srgb, var(--ok) 12%, transparent); border-color:rgba(4,120,87,.30); border-color:color-mix(in srgb, var(--ok) 30%, transparent); }
+  .b-idle{ color:var(--muted); background:var(--card-2); border-color:var(--border); }
+
+  /* ── charts ── */
+  .charts{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+  @media (max-width:820px){ .charts{ grid-template-columns:1fr; } }
+  .chart-card{ margin:0; }
+  .chart svg{ width:100%; height:auto; display:block; }
+  .chart-empty{ padding:22px 6px; text-align:center; font-size:.78rem; color:var(--muted); font-weight:700; }
+  .legend{ display:flex; flex-wrap:wrap; gap:10px; margin:8px 0 0; padding:0; list-style:none; }
+  .legend li{ display:flex; align-items:center; gap:5px; font-size:.72rem; font-weight:700; color:var(--muted); }
+  .legend i{ width:9px; height:9px; border-radius:3px; display:inline-block; }
+  .lg-base{ background:var(--primary); }
+  .lg-new{ background:var(--new); }
+  .lg-cash{ background:var(--ok); }
+  .lg-avg{ background:var(--danger); }
+  .sv-axis{ font-size:10.5px; fill:var(--muted); font-weight:800; }
+  .sv-in{ font-size:10px; fill:#fff; font-weight:800; }
+  .sv-val{ font-size:10.5px; fill:var(--text); font-weight:800; }
+  .sv-note{ font-size:10px; fill:var(--soft); font-weight:700; }
+  .sv-anno{ font-size:10px; fill:var(--new); font-weight:800; }
+  .sv-base{ fill:var(--primary); }
+  .sv-new{ fill:var(--new); }
+  .sv-now{ fill:var(--primary); }
+  .sv-theo{ fill:var(--new); }
+  .sv-cash{ fill:var(--ok); }
+  .sv-avg{ fill:var(--danger); }
+  .sv-track{ stroke:var(--border-2); }
+  .sv-arc{ stroke:var(--primary); }
+  .sv-arc2{ stroke:var(--new); }
+  .sv-pct{ font-size:9.5px; fill:var(--text); font-weight:900; }
+  .sv-label{ font-size:10px; fill:var(--muted); font-weight:800; }
+  .sv-obar{ fill:var(--danger); opacity:.7; }
+  .sv-obbar0{ fill:var(--border-2); }
+
+  /* ── table ── */
+  .tbl-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table.tbl{ width:100%; border-collapse:collapse; font-size:.8rem; font-variant-numeric:tabular-nums; }
+  .tbl th,.tbl td{ text-align:right; padding:9px 8px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  .tbl th:first-child,.tbl td:first-child{ text-align:left; white-space:normal; }
+  .tbl thead th{ font-size:.7rem; color:var(--muted); font-weight:800; background:var(--card-2); }
+  .tbl tbody tr:last-child td{ border-bottom:0; }
+  .tbl .tbl-empty{ text-align:center; color:var(--muted); font-weight:700; padding:18px 8px; white-space:normal; }
+  .tbl .row-name{ font-weight:800; }
+
+  /* ── notes / ad ── */
+  .note{ font-size:.76rem; color:var(--muted); margin:10px 0 0; line-height:1.7; }
+  .note strong{ color:var(--soft); }
+  .ad-slot{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:96px; margin:16px 0; border:1px dashed var(--border-2); border-radius:14px; background:var(--card-2); color:var(--muted); text-align:center; }
+  .ad-slot span{ font-size:.74rem; font-weight:800; opacity:.8; }
+  .ad-slot small{ font-size:.68rem; opacity:.65; }
+  .ad-slot--inline{ min-height:250px; }
+  @media (max-width:640px){ .ad-slot--inline{ min-height:210px; } }
+
+  /* ── guide ── */
+  .guide h2{ font-size:1.05rem; margin:22px 0 8px; display:block; }
+  .guide h2:first-child{ margin-top:0; }
+  .guide p,.guide li{ font-size:.87rem; color:var(--soft); }
+  .guide ul{ padding-left:18px; }
+  .guide code{ background:var(--card-2); border:1px solid var(--border); border-radius:6px; padding:1px 5px; font-size:.82em; color:var(--text); }
+  details.faq{ border:1px solid var(--border); border-radius:12px; padding:0; margin:8px 0; background:var(--card-2); }
+  details.faq summary{ cursor:pointer; padding:11px 13px; font-size:.85rem; font-weight:800; list-style:none; display:flex; justify-content:space-between; gap:10px; }
+  details.faq summary::-webkit-details-marker{ display:none; }
+  details.faq summary::after{ content:"+"; color:var(--primary); font-weight:900; }
+  details.faq[open] summary::after{ content:"−"; }
+  details.faq p{ margin:0; padding:0 13px 13px; font-size:.83rem; color:var(--soft); }
+
+  /* ── footer ── */
+  .site-footer{ margin:26px 0 0; border-top:1px solid var(--border); padding:18px 0 40px; }
+  .disclaimer{ font-size:.76rem; color:var(--muted); line-height:1.7; margin:0 0 10px; }
+  .disclaimer strong{ color:var(--soft); }
+  .meta{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.72rem; color:var(--muted); }
+
+  /* ── toast ── */
+  #toast{ position:fixed; left:50%; bottom:22px; transform:translate(-50%, 20px); opacity:0; pointer-events:none; background:#101827; color:#fff; font-size:.8rem; font-weight:800; padding:10px 16px; border-radius:11px; box-shadow:0 12px 30px -12px rgba(0,0,0,.6); transition:opacity .18s, transform .18s; z-index:60; max-width:calc(100vw - 32px); text-align:center; }
+  #toast.show{ opacity:1; transform:translate(-50%, 0); }
+  @media print{ .site-header,.ad-slot,.btn,.seg,.preset-row,.presets,.ev-del{ display:none !important; } body{ background:#fff; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#calc">시뮬레이터로 바로 가기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">⇣</span>희석 시뮬레이터</a>
+    <span class="header-note">무료 · 회원가입 없음 · 서버 전송 없음</span>
+  </div>
+</header>
+
+<main class="wrap" id="calc">
+  <section class="hero">
+    <p class="eyebrow">CB · 유상증자 · 워런트 희석 충격</p>
+    <h1>공시 한 줄이 내 지분을<br><span class="accent">몇 %</span>까지 깎는지 직접 돌려보세요</h1>
+    <p class="lead">발행주식수와 전환가를 넣고 리픽싱·전환 비율 슬라이더를 움직이면, 지분 희석률과 오버행 물량, 희석 후 이론 주가, 본전까지 필요한 상승률이 실시간으로 바뀝니다.</p>
+    <ul class="chips">
+      <li>🔻 리픽싱 70% 하한</li>
+      <li>🎚 전환 비율 0~100%</li>
+      <li>⚠️ 오버행 가격 구간</li>
+      <li>🧮 복수 이벤트 합산</li>
+    </ul>
+  </section>
+
+  <section class="presets" aria-label="예시 시나리오">
+    <p class="presets-title">예시 시나리오로 3초 만에 감 잡기</p>
+    <div class="preset-row">
+      <button type="button" class="preset" data-preset="cb" aria-pressed="true">
+        <strong>코스닥 영구CB 30% 희석</strong>
+        <span>300억 CB · 전환가 3,500원</span>
+      </button>
+      <button type="button" class="preset" data-preset="nasdaq" aria-pressed="false">
+        <strong>나스닥 오퍼링 + 워런트</strong>
+        <span>$20M 신주 + 워런트 100%</span>
+      </button>
+      <button type="button" class="preset" data-preset="rights" aria-pressed="false">
+        <strong>3자배정 유증 + 리픽싱</strong>
+        <span>유증 50억 + CB 조정률 70%</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="ad-slot" aria-hidden="true">
+    <span>광고 영역</span>
+    <small>Google AdSense 광고가 표시됩니다</small>
+  </div>
+
+  <!-- ══════════ 1. 기초 정보 ══════════ -->
+  <section class="card" id="base-card">
+    <div class="card-head">
+      <h2><span class="num">1</span>기초 정보</h2>
+      <div class="seg" role="group" aria-label="통화 선택">
+        <button type="button" data-cur="krw" aria-pressed="true">원 ₩</button>
+        <button type="button" data-cur="usd" aria-pressed="false">달러 $</button>
+      </div>
+    </div>
+    <p class="hint">발행주식수는 자기주식을 제외한 상장주식수를 넣으면 가장 정확합니다.</p>
+    <div class="fields f4">
+      <label class="field">
+        <span class="field-label">현재 발행주식수</span>
+        <span class="input-wrap"><input id="in-shares" inputmode="numeric" autocomplete="off" placeholder="예: 20000000"><span class="unit">주</span></span>
+      </label>
+      <label class="field">
+        <span class="field-label">현재 주가</span>
+        <span class="input-wrap"><input id="in-price" inputmode="decimal" autocomplete="off" placeholder="예: 3500"><span class="unit" id="unit-price">원</span></span>
+      </label>
+      <label class="field">
+        <span class="field-label">내 보유 수량</span>
+        <span class="input-wrap"><input id="in-myqty" inputmode="numeric" autocomplete="off" placeholder="예: 1000"><span class="unit">주</span></span>
+      </label>
+      <label class="field">
+        <span class="field-label">내 평단가</span>
+        <span class="input-wrap"><input id="in-myavg" inputmode="decimal" autocomplete="off" placeholder="예: 4000"><span class="unit" id="unit-avg">원</span></span>
+      </label>
+    </div>
+  </section>
+
+  <!-- ══════════ 2. 희석 이벤트 ══════════ -->
+  <section class="card" id="event-card">
+    <div class="card-head">
+      <h2><span class="num">2</span>희석 이벤트</h2>
+      <div class="add-row">
+        <button type="button" class="btn btn-sm" data-add="rights">+ 유상증자</button>
+        <button type="button" class="btn btn-sm" data-add="cb">+ CB</button>
+        <button type="button" class="btn btn-sm" data-add="bw">+ 워런트</button>
+      </div>
+    </div>
+    <p class="hint">이벤트는 여러 개 겹쳐 넣을 수 있습니다. 전환 비율을 낮추면 “아직 전환되지 않은 물량”만 반영됩니다.</p>
+    <div class="events" id="events"></div>
+  </section>
+
+  <!-- ══════════ 3. 결과 ══════════ -->
+  <section class="card" id="result-card">
+    <div class="card-head">
+      <h2><span class="num">3</span>시뮬레이션 결과</h2>
+      <label class="check" style="display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:800;color:var(--muted);">
+        <input type="checkbox" id="x-cash" style="accent-color:var(--primary);width:15px;height:15px;">
+        자금 유입 반영
+      </label>
+    </div>
+    <div class="kpis" style="margin-top:10px;">
+      <div class="kpi is-danger" id="k-dil">
+        <div class="k-head"><span class="k-label">기존 주주 지분 희석률</span><span class="badge b-danger" id="k-dil-badge">—</span></div>
+        <div class="k-val" id="k-dil-val">—</div>
+        <div class="k-sub" id="k-dil-sub">—</div>
+      </div>
+      <div class="kpi" id="k-shares">
+        <div class="k-head"><span class="k-label">발행주식수</span></div>
+        <div class="k-val" id="k-shares-val">—</div>
+        <div class="k-sub" id="k-shares-sub">—</div>
+      </div>
+      <div class="kpi" id="k-stake">
+        <div class="k-head"><span class="k-label">내 지분율</span></div>
+        <div class="k-val" id="k-stake-val">—</div>
+        <div class="k-sub" id="k-stake-sub">—</div>
+      </div>
+      <div class="kpi" id="k-price">
+        <div class="k-head"><span class="k-label">희석 후 이론가</span></div>
+        <div class="k-val" id="k-price-val">—</div>
+        <div class="k-sub" id="k-price-sub">—</div>
+      </div>
+      <div class="kpi" id="k-bep">
+        <div class="k-head"><span class="k-label">내 평단가 본전까지</span></div>
+        <div class="k-val" id="k-bep-val">—</div>
+        <div class="k-sub" id="k-bep-sub">—</div>
+      </div>
+      <div class="kpi" id="k-ob">
+        <div class="k-head"><span class="k-label">오버행 물량</span><span class="badge b-idle" id="k-ob-badge">—</span></div>
+        <div class="k-val" id="k-ob-val">—</div>
+        <div class="k-sub" id="k-ob-sub">—</div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button type="button" class="btn btn-primary" id="copy-result">📋 시뮬레이션 결과 복사</button>
+      <button type="button" class="btn" id="save-image">🖼 결과 카드 이미지 저장</button>
+      <button type="button" class="btn" id="reset-all">↺ 예시로 초기화</button>
+    </div>
+    <p class="note" id="result-note">—</p>
+  </section>
+
+  <!-- ══════════ 4. 차트 ══════════ -->
+  <div class="charts">
+    <section class="card chart-card">
+      <h3>발행주식수 비교</h3>
+      <div class="chart" id="chart-shares"></div>
+      <ul class="legend">
+        <li><i class="lg-base"></i>기존 주식</li>
+        <li><i class="lg-new"></i>희석 신주</li>
+      </ul>
+    </section>
+    <section class="card chart-card">
+      <h3>내 지분율 변화</h3>
+      <div class="chart" id="chart-donut"></div>
+      <ul class="legend">
+        <li><i class="lg-base"></i>희석 전 지분</li>
+        <li><i class="lg-new"></i>희석 후 지분</li>
+      </ul>
+    </section>
+    <section class="card chart-card">
+      <h3>주가 비교 — 현재가 · 이론가 · 내 평단가</h3>
+      <div class="chart" id="chart-price"></div>
+      <ul class="legend">
+        <li><i class="lg-base"></i>현재가</li>
+        <li><i class="lg-new"></i>희석 후 이론가</li>
+        <li><i class="lg-cash"></i>자금 유입 반영가</li>
+        <li><i class="lg-avg"></i>내 평단가</li>
+      </ul>
+    </section>
+    <section class="card chart-card">
+      <h3>오버행 레더 — 가격대별 매도 대기 물량</h3>
+      <div class="chart" id="chart-overhang"></div>
+      <p class="note" id="overhang-note">—</p>
+    </section>
+  </div>
+
+  <!-- ══════════ 5. 이벤트별 상세 ══════════ -->
+  <section class="card">
+    <h3>이벤트별 상세</h3>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th scope="col">이벤트</th>
+            <th scope="col">전환·행사가</th>
+            <th scope="col">최대 신주</th>
+            <th scope="col">반영 신주</th>
+            <th scope="col">희석 기여</th>
+            <th scope="col">자금 유입</th>
+          </tr>
+        </thead>
+        <tbody id="detail-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="ad-slot ad-slot--inline" aria-hidden="true">
+    <span>광고 영역</span>
+    <small>Google AdSense 광고가 표시됩니다</small>
+  </div>
+
+  <!-- ══════════ 6. 해설 ══════════ -->
+  <section class="card guide">
+    <h2>희석 시뮬레이터 사용법 — 공시를 숫자로 바꾸는 순서</h2>
+    <p>유상증자·CB·BW·워런트 공시를 봤을 때 가장 먼저 확인할 것은 <strong>“내 지분이 몇 %로 줄어드는가”</strong>입니다. 이 도구는 세 단계로 그 답을 냅니다.</p>
+    <ul>
+      <li><strong>1단계 — 기초 정보.</strong> 공시에 나온 발행주식수(보통주 상장주식수)와 현재 주가를 넣고, 내 보유 수량·평단가를 입력합니다. 평단가는 비워두어도 희석률 계산은 그대로 동작합니다.</li>
+      <li><strong>2단계 — 희석 이벤트.</strong> 사채 종류를 고르고 발행금액(억원/백만$) 또는 신규 주식수를 넣습니다. 전환가·행사가를 넣으면 그 가격으로 전환될 때의 신주 수가 자동 계산됩니다. 리픽싱 조정률 슬라이더로 70%(하한)까지 내려보면, 주가 하락 시 희석이 얼마나 커지는지 바로 보입니다.</li>
+      <li><strong>3단계 — 전환 비율.</strong> 사채 전액이 한 번에 전환되지 않는 경우가 많습니다. 전환 비율을 0~100%로 움직이며 “지금까지 풀린 물량”과 “앞으로 풀릴 물량”을 나눠 볼 수 있습니다.</li>
+    </ul>
+
+    <h2>계산 공식</h2>
+    <ul>
+      <li>희석 신주 = 전환·행사 비율 × (발행금액 ÷ 전환가) — 발행금액 모드일 때. 전환가에 리픽싱 조정률을 곱한 값을 씁니다.</li>
+      <li>희석률 = <code>신주 ÷ (기존 발행주식수 + 신주) × 100</code></li>
+      <li>희석 후 이론가 = <code>희석 전 시가총액 ÷ 희석 후 발행주식수</code> (시가총액 불변 가정)</li>
+      <li>자금 유입 반영가 = <code>(희석 전 시가총액 + 유상증자 납입금 + 워런트 행사대금) ÷ 희석 후 발행주식수</code></li>
+      <li>오버행 비중 = <code>CB·BW·워런트 반영 신주 ÷ 희석 후 발행주식수 × 100</code></li>
+      <li>본전까지 필요한 상승률 = <code>(내 평단가 ÷ 희석 후 이론가 − 1) × 100</code></li>
+    </ul>
+
+    <h2>자주 묻는 질문</h2>
+    <details class="faq">
+      <summary>CB 전환이 주가에 부담이 되는 이유는요?</summary>
+      <p>전환되면 발행주식수가 늘어 기존 주주 지분율이 낮아지고, 같은 시가총액이라면 주당 가치가 그만큼 떨어집니다. 또 전환받은 주식은 언제든 매도될 수 있어 오버행으로 작용합니다. 전환가가 낮을수록(리픽싱될수록) 신주 수가 많아져 두 효과가 함께 커집니다.</p>
+    </details>
+    <details class="faq">
+      <summary>유상증자와 CB는 희석 시점이 어떻게 다른가요?</summary>
+      <p>유상증자는 납입이 끝나면 신주가 바로 상장되어 즉시 희석됩니다. 반면 CB·BW는 발행 시점에는 주식이 늘지 않고, 전환·행사가 이루어질 때 주식이 늘어납니다. 그래서 CB는 전환 비율을 0%로 두면 “아직 희석되지 않은 상태”를 볼 수 있습니다.</p>
+    </details>
+    <details class="faq">
+      <summary>리픽싱 하한 70%는 무슨 뜻인가요?</summary>
+      <p>전환가액을 낮출 수 있는 최저 한도가 원래 전환가의 70%라는 뜻입니다(계약마다 다르고 80%인 경우도 많습니다). 주가가 크게 하락하면 전환가가 70%까지 내려가고, 같은 금액으로 더 많은 주식이 전환되어 희석률이 최대치가 됩니다.</p>
+    </details>
+    <details class="faq">
+      <summary>이론 주가와 실제 주가는 왜 다른가요?</summary>
+      <p>이론가는 “시장이 회사 가치를 그대로 평가한다”는 가정에서 나온 기준선입니다. 실제로는 공시 직후 투자 심리, 증자 대금의 사용처, 실적 전망에 따라 주가가 더 떨어지거나 오를 수 있습니다. 그래서 이 도구는 자금 유입을 반영한 값도 함께 보여줍니다.</p>
+    </details>
+    <details class="faq">
+      <summary>희석되면 내 평단가와 본전 가격은 어떻게 달라지나요?</summary>
+      <p>내 평단가 자체는 변하지 않습니다. 하지만 희석으로 주가 기준선이 낮아지면 본전까지 필요한 상승률은 커집니다. 위 결과 카드의 “내 평단가 본전까지”에 희석 전 필요 상승률과 희석 후(이론가 기준) 필요 상승률이 나란히 표시되므로, 유증·CB 공시를 보고 추가 매수 여부를 판단할 때 기준으로 쓸 수 있습니다.</p>
+    </details>
+    <details class="faq">
+      <summary>계산값이 서버로 전송되나요?</summary>
+      <p>아니요. 모든 계산은 사용자의 브라우저 안에서만 이루어지며 입력값은 어디에도 저장·전송되지 않습니다. 페이지를 닫으면 사라집니다.</p>
+    </details>
+  </section>
+
+  <div class="ad-slot" aria-hidden="true">
+    <span>광고 영역</span>
+    <small>Google AdSense 광고가 표시됩니다</small>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="disclaimer">
+      <strong>면책 안내</strong> — 이 페이지는 투자 판단 참고용 시뮬레이션이며 실제 주가는 시장 수급에 따라 달라집니다. 발행 조건(전환가액 조정 범위, 전환 청구 기간, 오버행 락업 등)은 공시와 계약 내용에 따라 다르므로 반드시 원문 공시를 확인하세요. 본 계산 결과는 투자 권유가 아니며, 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.
+    </p>
+    <div class="meta">
+      <span>© 2026 희석 시뮬레이터 · CB · 유상증자 · 워런트</span>
+      <span><a href="./privacy.html">개인정보처리방침</a> · <a href="#calc">맨 위로</a> · <a href="https://yunhaer.github.io/stock-calc/" rel="noopener">평단가·양도세 계산기</a></span>
+      <span>입력값은 브라우저에서만 계산됩니다</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div class="wrap" style="padding:16px 0 40px;">
+    <p style="font-size:.9rem;color:var(--soft);">이 시뮬레이터는 자바스크립트로 계산합니다. 브라우저에서 자바스크립트를 켜면 희석률·오버행·이론 주가가 실시간으로 계산됩니다.</p>
+  </div>
+</noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ═══════════════════════════════════════════════════
+     CORE:START  — 계산 엔진 (DOM과 무관, 테스트 대상)
+     ═══════════════════════════════════════════════════ */
+  var CUR_UNIT = { krw: 1e8, usd: 1e6 };          // 발행금액 입력 단위: 억원 / 백만$
+  var CUR_AMOUNT_LABEL = { krw: "억원", usd: "백만$" };
+  var CUR_PRICE_LABEL = { krw: "원", usd: "$" };
+  var KIND_META = {
+    rights: { label: "유상증자", short: "유상증자", priceLabel: "발행가" },
+    cb: { label: "전환사채(CB)", short: "CB", priceLabel: "전환가" },
+    bw: { label: "워런트(BW)", short: "워런트", priceLabel: "행사가" }
+  };
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function isNum(v) { return typeof v === "number" && isFinite(v); }
+  function toNum(v) {
+    if (typeof v === "number") return isFinite(v) ? v : 0;
+    if (v === null || v === undefined) return 0;
+    var t = String(v).replace(/[,\s₩$%주원억만]/g, "");
+    if (t === "") return 0;
+    var n = Number(t);
+    return isFinite(n) ? n : 0;
+  }
+
+  var fmtCache = {};
+  function fmt(v, dec) {
+    if (!isNum(v)) return "—";
+    var key = String(dec);
+    var f = fmtCache[key];
+    if (!f) {
+      f = new Intl.NumberFormat("ko-KR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      fmtCache[key] = f;
+    }
+    return f.format(v);
+  }
+  function priceFmt(v, cur) {
+    if (!isNum(v)) return "—";
+    if (cur === "usd") return "$" + fmt(v, 2);
+    return fmt(v >= 100 ? Math.round(v) : v, v >= 100 ? 0 : 2) + "원";
+  }
+  function sharesFmt(v) { return fmt(Math.round(v), 0) + "주"; }
+  function pctFmt(v, dec) { return fmt(v, dec === undefined ? 2 : dec) + "%"; }
+  function signed(v, dec, suffix) {
+    var mark = v > 0 ? "+" : (v < 0 ? "−" : "");
+    return mark + fmt(Math.abs(v), dec) + (suffix || "");
+  }
+  function pctSmall(v) {
+    var a = Math.abs(v);
+    if (a >= 0.1) return fmt(v, 2) + "%";
+    if (a >= 0.01) return fmt(v, 3) + "%";
+    return fmt(v, 4) + "%";
+  }
+  function moneyShort(v, cur) {
+    if (!isNum(v) || v === 0) return cur === "usd" ? "$0" : "0원";
+    var a = Math.abs(v), sign = v < 0 ? "−" : "";
+    if (cur === "usd") {
+      if (a >= 1e9) return sign + "$" + fmt(a / 1e9, a / 1e9 >= 100 ? 0 : 2) + "B";
+      if (a >= 1e6) return sign + "$" + fmt(a / 1e6, a / 1e6 >= 100 ? 0 : 1) + "M";
+      if (a >= 1e3) return sign + "$" + fmt(a / 1e3, a / 1e3 >= 100 ? 0 : 1) + "K";
+      return sign + "$" + fmt(a, 2);
+    }
+    if (a >= 1e12) return sign + fmt(a / 1e12, a / 1e12 >= 100 ? 0 : 2) + "조원";
+    if (a >= 1e8) return sign + fmt(a / 1e8, a / 1e8 >= 100 ? 0 : 1) + "억원";
+    if (a >= 1e4) return sign + fmt(a / 1e4, a / 1e4 >= 100 ? 0 : 0) + "만원";
+    return sign + fmt(a, 0) + "원";
+  }
+
+  /**
+   * 희석 시뮬레이션 모델.
+   * inp = { cur, shares, price, myQty, myAvg, includeCash, events:[{id,kind,name,mode,amount,shares,price,repricing,ratio}] }
+   */
+  function computeModel(inp) {
+    var cur = inp.cur === "usd" ? "usd" : "krw";
+    var S0 = isNum(inp.shares) ? inp.shares : 0;
+    var P0 = isNum(inp.price) ? inp.price : 0;
+    var ok = S0 > 0 && P0 > 0;
+    var unit = CUR_UNIT[cur];
+
+    var evs = (inp.events || []).map(function (ev) {
+      var kind = KIND_META[ev.kind] ? ev.kind : "cb";
+      var basePrice = isNum(ev.price) ? ev.price : 0;
+      var adj = kind === "rights" ? 100 : clamp(isNum(ev.repricing) ? ev.repricing : 100, 1, 100);
+      var effPrice = basePrice * adj / 100;
+      var ratio = clamp(isNum(ev.ratio) ? ev.ratio : 100, 0, 100);
+      var maxShares = 0, err = "";
+      if (ev.mode === "amount") {
+        var amount = isNum(ev.amount) ? ev.amount : 0;
+        if (amount > 0 && effPrice > 0) maxShares = Math.floor(amount * unit / effPrice);
+        else if (!(amount > 0)) err = "발행금액을 입력하세요";
+        else err = "전환가를 입력하세요";
+      } else {
+        var given = isNum(ev.shares) ? ev.shares : 0;
+        if (given > 0) maxShares = Math.floor(given);
+        else err = "신규 주식수를 입력하세요";
+        if (!(effPrice > 0)) { effPrice = basePrice; err = err || "전환가를 입력하세요"; }
+      }
+      var exercised = Math.floor(maxShares * ratio / 100);
+      var cash = kind === "cb" ? 0 : exercised * effPrice;
+      return {
+        id: ev.id, kind: kind, meta: KIND_META[kind], name: ev.name || KIND_META[kind].label,
+        mode: ev.mode === "amount" ? "amount" : "shares",
+        amount: isNum(ev.amount) ? ev.amount : 0,
+        givenShares: isNum(ev.shares) ? ev.shares : 0,
+        basePrice: basePrice, adjust: adj, effPrice: effPrice, ratio: ratio,
+        maxShares: maxShares, exercised: exercised, cash: cash, err: err,
+        contributionPct: 0, inMoney: ok && effPrice > 0 && effPrice <= P0
+      };
+    });
+
+    var newShares = 0, cashTotal = 0, obShares = 0, obNow = 0, cbIssued = 0;
+    evs.forEach(function (e) {
+      newShares += e.exercised;
+      cashTotal += e.cash;
+      if (e.kind !== "rights") {
+        obShares += e.exercised;
+        if (e.inMoney) obNow += e.exercised;
+      }
+      if (e.kind === "cb" && e.mode === "amount") cbIssued += e.amount * unit;
+    });
+
+    var S1 = S0 + newShares;
+    var dilutionPct = S1 > 0 ? newShares / S1 * 100 : 0;
+    var marketCap = ok ? S0 * P0 : 0;
+    var theo = ok ? marketCap / S1 : 0;
+    var theoCash = ok ? (marketCap + cashTotal) / S1 : 0;
+    var priceUsed = (inp.includeCash && cashTotal > 0) ? theoCash : theo;
+    var priceChangePct = ok && P0 > 0 ? (priceUsed / P0 - 1) * 100 : 0;
+
+    evs.forEach(function (e) { e.contributionPct = S1 > 0 ? e.exercised / S1 * 100 : 0; });
+
+    var myQty = isNum(inp.myQty) ? inp.myQty : 0;
+    var myAvg = isNum(inp.myAvg) ? inp.myAvg : 0;
+    var stakeBefore = myQty > 0 && S0 > 0 ? myQty / S0 * 100 : 0;
+    var stakeAfter = myQty > 0 && S1 > 0 ? myQty / S1 * 100 : 0;
+    var valueBefore = myQty * P0;
+    var valueAfter = myQty * priceUsed;
+    var bepBefore = (myAvg > 0 && P0 > 0) ? (myAvg / P0 - 1) * 100 : null;
+    var bepAfter = (myAvg > 0 && priceUsed > 0) ? (myAvg / priceUsed - 1) * 100 : null;
+
+    /* 오버행 레더: CB·BW·워런트 물량이 가격대별로 얼마나 풀리는지 */
+    var obList = evs.filter(function (e) { return e.kind !== "rights" && e.exercised > 0; })
+      .sort(function (a, b) { return a.effPrice - b.effPrice; });
+    var levels = [];
+    if (ok && obList.length) {
+      var loP = Math.min(P0, obList[0].effPrice) * 0.8;
+      var hiP = Math.max(P0, obList[obList.length - 1].effPrice) * 1.2;
+      for (var i = 0; i < 5; i++) {
+        var p = loP + (hiP - loP) * i / 4;
+        var unlocked = 0;
+        obList.forEach(function (e) { if (e.effPrice <= p) unlocked += e.exercised; });
+        levels.push({ price: p, unlocked: unlocked, pct: S1 > 0 ? unlocked / S1 * 100 : 0, isNow: Math.abs(p - P0) / P0 < 0.02 });
+      }
+    }
+
+    return {
+      ok: ok, cur: cur, S0: S0, P0: P0, S1: S1, newShares: newShares,
+      dilutionPct: dilutionPct, dilutionOnBasePct: S0 > 0 ? newShares / S0 * 100 : 0,
+      marketCap: marketCap, theo: theo, theoCash: theoCash, priceUsed: priceUsed,
+      priceChangePct: priceChangePct, cashTotal: cashTotal, cbIssued: cbIssued,
+      includeCash: !!inp.includeCash, events: evs,
+      myQty: myQty, myAvg: myAvg, stakeBefore: stakeBefore, stakeAfter: stakeAfter,
+      valueBefore: valueBefore, valueAfter: valueAfter, valueDelta: valueAfter - valueBefore,
+      bepBefore: bepBefore, bepAfter: bepAfter,
+      obShares: obShares, obNow: obNow, obPct: S1 > 0 ? obShares / S1 * 100 : 0,
+      obValue: obShares * P0, obList: obList, levels: levels
+    };
+  }
+
+  function roundTo(v, n) { var f = Math.pow(10, n); return Math.round(v * f) / f; }
+  function severityDilution(p) {
+    var r = roundTo(p, 2);          // 29.999999% → 30.00%로 판정
+    if (r >= 30) return ["심각", "b-danger"];
+    if (r >= 15) return ["높음", "b-warn"];
+    if (r >= 5) return ["보통", "b-mid"];
+    if (r > 0) return ["낮음", "b-ok"];
+    return ["없음", "b-idle"];
+  }
+  function severityOverhang(p) {
+    var r = roundTo(p, 1);
+    if (r >= 15) return ["심각", "b-danger"];
+    if (r >= 8) return ["주의", "b-warn"];
+    if (r > 0) return ["낮음", "b-ok"];
+    return ["없음", "b-idle"];
+  }
+  function bepText(need) {
+    if (need === null || !isNum(need)) return "—";
+    if (need > 0) return "본전까지 " + signed(need, 2, "%");
+    return "이미 본전 " + fmt(Math.abs(need), 2) + "% 위";
+  }
+
+  function buildResultText(m) {
+    var L = [];
+    L.push("[희석 시뮬레이션 결과]");
+    L.push("발행주식수 " + sharesFmt(m.S0) + " → " + sharesFmt(m.S1) + " (" + signed(m.newShares, 0, "주") + ", " + signed(m.dilutionOnBasePct, 2, "%") + ")");
+    L.push("기존 주주 지분 희석률 " + pctFmt(m.dilutionPct) + " (" + severityDilution(m.dilutionPct)[0] + ")");
+    if (m.myQty > 0) L.push("내 지분율 " + pctSmall(m.stakeBefore) + " → " + pctSmall(m.stakeAfter));
+    L.push("희석 후 이론가 " + priceFmt(m.theo, m.cur) + " (현재가 " + priceFmt(m.P0, m.cur) + " 대비 " + signed(m.priceChangePct, 2, "%") + ")");
+    if (m.cashTotal > 0) L.push("자금 유입 반영가 " + priceFmt(m.theoCash, m.cur) + " (유입 " + moneyShort(m.cashTotal, m.cur) + ")");
+    if (m.myAvg > 0) L.push("내 평단가 " + priceFmt(m.myAvg, m.cur) + " · " + bepText(m.bepAfter) + " (희석 전 " + bepText(m.bepBefore) + ")");
+    L.push("오버행(CB·워런트 대기 물량) " + sharesFmt(m.obShares) + " = 희석 후 주식수의 " + pctFmt(m.obPct, 1) + " (" + moneyShort(m.obValue, m.cur) + ")");
+    m.events.forEach(function (e) {
+      var label = e.name.indexOf(e.meta.short) >= 0 ? e.name : e.meta.short + " " + e.name;
+      L.push("· " + label + ": " + priceFmt(e.effPrice, m.cur) + " 기준 " + sharesFmt(e.exercised) + " (조정률 " + fmt(e.adjust, 0) + "%, 전환 " + fmt(e.ratio, 0) + "%)");
+    });
+    L.push("출처: https://yunhaer.github.io/dilution-sim/");
+    L.push("※ 투자 판단 참고용 시뮬레이션이며 실제 주가는 시장 수급에 따라 달라집니다.");
+    return L.join("\n");
+  }
+  /* ═══════════════════════════════════════════════════
+     CORE:END
+     ═══════════════════════════════════════════════════ */
+
+  /* ── 상태 ── */
+  var state = { cur: "krw", includeCash: false, base: { shares: 0, price: 0, myQty: 0, myAvg: 0 }, events: [], seq: 1 };
+  var lastModel = null;
+
+  var PRESETS = {
+    cb: {
+      cur: "krw",
+      base: { shares: 20000000, price: 3500, myQty: 1000, myAvg: 4000 },
+      events: [{ kind: "cb", name: "1번 CB", mode: "amount", amount: 300, shares: 0, price: 3500, repricing: 100, ratio: 100 }]
+    },
+    nasdaq: {
+      cur: "usd",
+      base: { shares: 50000000, price: 2.5, myQty: 100000, myAvg: 3.2 },
+      events: [
+        { kind: "rights", name: "오퍼링 신주", mode: "amount", amount: 20, shares: 0, price: 2, repricing: 100, ratio: 100 },
+        { kind: "bw", name: "워런트", mode: "shares", amount: 0, shares: 10000000, price: 2.5, repricing: 100, ratio: 100 }
+      ]
+    },
+    rights: {
+      cur: "krw",
+      base: { shares: 12000000, price: 2800, myQty: 500, myAvg: 3200 },
+      events: [
+        { kind: "rights", name: "3자배정 유증", mode: "amount", amount: 50, shares: 0, price: 2000, repricing: 100, ratio: 100 },
+        { kind: "cb", name: "2번 CB", mode: "amount", amount: 100, shares: 0, price: 3000, repricing: 70, ratio: 100 }
+      ]
+    }
+  };
+
+  /* ── 유틸 ── */
+  function $(id) { return document.getElementById(id); }
+  function setText(id, text) { var el = $(id); if (el) el.textContent = text; }
+  function setHtml(id, html) { var el = $(id); if (el) el.innerHTML = html; }
+  function setClass(id, cls, on) { var el = $(id); if (el) el.classList.toggle(cls, !!on); }
+  function setBadge(id, sev) {
+    var el = $(id);
+    if (!el) return;
+    el.className = "badge " + (sev ? sev[1] : "b-idle");
+    el.textContent = sev ? sev[0] : "—";
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function numAttr(v) { return isNum(v) ? String(v) : "0"; }
+  function toast(msg) {
+    var el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2000);
+  }
+  var toastTimer = null;
+
+  function findEvent(id) {
+    for (var i = 0; i < state.events.length; i++) {
+      if (String(state.events[i].id) === String(id)) return state.events[i];
+    }
+    return null;
+  }
+  function snapshot() {
+    return {
+      cur: state.cur, includeCash: state.includeCash,
+      shares: state.base.shares, price: state.base.price,
+      myQty: state.base.myQty, myAvg: state.base.myAvg,
+      events: state.events.map(function (e) {
+        return { id: e.id, kind: e.kind, name: e.name, mode: e.mode, amount: e.amount, shares: e.shares, price: e.price, repricing: e.repricing, ratio: e.ratio };
+      })
+    };
+  }
+
+  /* ══════════ 이벤트 카드 ══════════ */
+  function defaultEvent(kind) {
+    var isUsd = state.cur === "usd";
+    var p = state.base.price > 0 ? state.base.price : (isUsd ? 2 : 3000);
+    return {
+      kind: kind,
+      name: KIND_META[kind].short + " " + state.seq,
+      mode: "amount",
+      amount: isUsd ? 10 : 100,
+      shares: 0,
+      price: p,
+      repricing: 100,
+      ratio: 100
+    };
+  }
+
+  function kindBtn(ev, k) {
+    return '<button type="button" data-f="kind" data-val="' + k + '" aria-pressed="' + (ev.kind === k) + '">' + KIND_META[k].short + "</button>";
+  }
+  function modeBtn(ev, m, label) {
+    return '<button type="button" data-f="mode" data-val="' + m + '" aria-pressed="' + (ev.mode === m) + '">' + label + "</button>";
+  }
+
+  function evCardHtml(ev) {
+    var meta = KIND_META[ev.kind] || KIND_META.cb;
+    var isRights = ev.kind === "rights";
+    var tagCls = isRights ? "tag-r" : (ev.kind === "cb" ? "tag-c" : "tag-w");
+    var unitLabel = CUR_AMOUNT_LABEL[state.cur];
+    var priceUnit = CUR_PRICE_LABEL[state.cur];
+    var html = "";
+    html += '<div class="ev" data-ev="' + esc(ev.id) + '">';
+    html += '<div class="ev-head">';
+    html += '<span class="ev-tag ' + tagCls + '">' + meta.short + "</span>";
+    html += '<input class="ev-name" data-f="name" value="' + esc(ev.name) + '" aria-label="이벤트 이름" maxlength="24">';
+    html += '<button type="button" class="ev-del" data-del="' + esc(ev.id) + '" aria-label="이벤트 삭제" title="이벤트 삭제">✕</button>';
+    html += "</div>";
+    html += '<div class="ev-row">';
+    html += '<div class="seg seg-sm" role="group" aria-label="이벤트 종류">' + kindBtn(ev, "rights") + kindBtn(ev, "cb") + kindBtn(ev, "bw") + "</div>";
+    html += '<div class="seg seg-sm" role="group" aria-label="입력 방식">' + modeBtn(ev, "amount", "발행금액") + modeBtn(ev, "shares", "신규 주식수") + "</div>";
+    html += "</div>";
+    html += '<div class="fields f2">';
+    if (ev.mode === "amount") {
+      html += '<label class="field">';
+      html += '<span class="field-label">' + (isRights ? "모집 금액" : "발행 금액") + "</span>";
+      html += '<span class="input-wrap"><input data-f="amount" inputmode="decimal" autocomplete="off" value="' + numAttr(ev.amount) + '"><span class="unit">' + unitLabel + "</span></span>";
+      html += '<span class="field-hint" data-amount-hint></span>';
+      html += "</label>";
+    } else {
+      html += '<label class="field">';
+      html += '<span class="field-label">신규 발행 주식수</span>';
+      html += '<span class="input-wrap"><input data-f="shares" inputmode="numeric" autocomplete="off" value="' + numAttr(ev.shares) + '"><span class="unit">주</span></span>';
+      html += "</label>";
+    }
+    html += '<label class="field">';
+    html += '<span class="field-label">' + meta.priceLabel + "</span>";
+    html += '<span class="input-wrap"><input data-f="price" inputmode="decimal" autocomplete="off" value="' + numAttr(ev.price) + '"><span class="unit">' + priceUnit + "</span></span>";
+    html += "</label>";
+    html += "</div>";
+    html += '<div class="slider-row">';
+    html += '<div class="slider-head"><span class="field-label">' + (isRights ? "납입·발행 비율" : "전환·행사 비율") + "</span><output data-slider-out=\"ratio\">" + fmt(ev.ratio, 0) + "%</output></div>";
+    html += '<input type="range" data-f="ratio" min="0" max="100" step="1" value="' + numAttr(ev.ratio) + '" aria-label="' + (isRights ? "납입 비율" : "전환 비율") + '">';
+    html += '<div class="slider-scale"><span>0% (미반영)</span><span>100% (전량)</span></div>';
+    html += "</div>";
+    if (!isRights) {
+      html += '<div class="slider-row">';
+      html += '<div class="slider-head"><span class="field-label">리픽싱 조정률</span><output data-slider-out="repricing">' + fmt(ev.repricing, 0) + "%</output></div>";
+      html += '<input type="range" data-f="repricing" min="70" max="100" step="1" value="' + numAttr(ev.repricing) + '" aria-label="리픽싱 조정률">';
+      html += '<div class="slider-scale"><span>70% (하한)</span><span>조정 없음 100%</span></div>';
+      html += "</div>";
+    }
+    html += '<p class="ev-out" data-ev-out>—</p>';
+    html += "</div>";
+    return html;
+  }
+
+  function renderEvents() {
+    var box = $("events");
+    if (!box) return;
+    box.innerHTML = state.events.map(evCardHtml).join("");
+    render();
+  }
+
+  function renderEventHints(m) {
+    if (!m) return;
+    Array.prototype.forEach.call(document.querySelectorAll("#events [data-ev]"), function (card) {
+      var id = card.getAttribute("data-ev");
+      var model = null;
+      m.events.forEach(function (e) { if (String(e.id) === String(id)) model = e; });
+      var out = card.querySelector("[data-ev-out]");
+      var ratioOut = card.querySelector('[data-slider-out="ratio"]');
+      var repOut = card.querySelector('[data-slider-out="repricing"]');
+      var amtHint = card.querySelector("[data-amount-hint]");
+      if (!model) return;
+      if (ratioOut) ratioOut.textContent = fmt(model.ratio, 0) + "%";
+      if (repOut) repOut.textContent = fmt(model.adjust, 0) + "%";
+      if (amtHint) amtHint.textContent = model.mode === "amount" ? "= " + moneyShort(model.amount * CUR_UNIT[m.cur], m.cur) : "";
+      if (out) {
+        if (model.err) {
+          out.innerHTML = '<span class="warn">⚠ ' + esc(model.err) + "</span>";
+        } else {
+          var bits = [];
+          bits.push(model.meta.priceLabel + " " + priceFmt(model.effPrice, m.cur));
+          if (model.kind !== "rights" && model.adjust !== 100) bits.push("(원래 " + priceFmt(model.basePrice, m.cur) + " × " + fmt(model.adjust, 0) + "%)");
+          bits.push("최대 " + sharesFmt(model.maxShares));
+          bits.push("반영 " + sharesFmt(model.exercised));
+          bits.push("희석 후 " + pctFmt(model.contributionPct));
+          if (model.cash > 0) bits.push("유입 " + moneyShort(model.cash, m.cur));
+          out.textContent = bits.join(" · ");
+        }
+      }
+    });
+  }
+
+  /* ══════════ 결과 렌더 ══════════ */
+  function renderKpis(m) {
+    var ok = m.ok;
+    var sevD = ok ? severityDilution(m.dilutionPct) : null;
+    setText("k-dil-val", ok ? pctFmt(m.dilutionPct) : "—");
+    setText("k-dil-sub", ok
+      ? "신주 " + sharesFmt(m.newShares) + " · 기존 대비 " + signed(m.dilutionOnBasePct, 2, "%")
+      : "발행주식수와 주가를 입력하세요");
+    setBadge("k-dil-badge", sevD);
+
+    setText("k-shares-val", ok ? sharesFmt(m.S1) : "—");
+    setText("k-shares-sub", ok ? sharesFmt(m.S0) + " → " + signed(m.newShares, 0, "주") + " 증가" : "—");
+
+    setText("k-stake-val", ok && m.myQty > 0 ? pctSmall(m.stakeAfter) : "—");
+    setText("k-stake-sub", ok && m.myQty > 0 ? "희석 전 " + pctSmall(m.stakeBefore) : "내 보유 수량을 입력하세요");
+
+    setText("k-price-val", ok ? priceFmt(m.priceUsed, m.cur) : "—");
+    setText("k-price-sub", ok
+      ? "현재가 " + priceFmt(m.P0, m.cur) + " 대비 " + signed(m.priceChangePct, 2, "%")
+      : "—");
+
+    setText("k-bep-val", ok && m.myAvg > 0 ? bepText(m.bepAfter) : "—");
+    setText("k-bep-sub", ok && m.myAvg > 0 ? "희석 전 " + bepText(m.bepBefore) : "내 평단가를 입력하세요");
+
+    var sevO = ok ? severityOverhang(m.obPct) : null;
+    setText("k-ob-val", ok ? pctFmt(m.obPct, 1) : "—");
+    setText("k-ob-sub", ok
+      ? (m.obShares > 0 ? sharesFmt(m.obShares) + " · " + moneyShort(m.obValue, m.cur) : "CB·워런트 물량 없음")
+      : "—");
+    setBadge("k-ob-badge", sevO);
+
+    /* 위험도에 따른 카드 색상 */
+    setClass("k-dil", "is-danger", !!sevD && sevD[1] === "b-danger");
+    setClass("k-dil", "is-warn", !!sevD && sevD[1] === "b-warn");
+    setClass("k-ob", "is-danger", !!sevO && sevO[1] === "b-danger");
+    setClass("k-ob", "is-warn", !!sevO && sevO[1] === "b-warn");
+    setClass("k-price", "is-warn", !!ok && m.priceChangePct <= -20);
+    setClass("k-bep", "is-danger", !!ok && m.bepAfter !== null && m.bepAfter >= 50);
+  }
+
+  function renderNote(m) {
+    var bits = [];
+    bits.push("<strong>이론가</strong>는 시가총액 불변 가정(기존 시총 ÷ 희석 후 주식수)입니다.");
+    if (m.cashTotal > 0) {
+      bits.push("유상증자 납입금·워런트 행사대금 " + moneyShort(m.cashTotal, m.cur) + "을 더한 <strong>자금 유입 반영가</strong>는 " + priceFmt(m.theoCash, m.cur) + "입니다" + (m.includeCash ? " (현재 이 값으로 표시 중)" : "") + ".");
+    }
+    if (m.cbIssued > 0) bits.push("CB 발행대금은 발행 시점에 이미 유입된 것으로 보고 추가 유입에서 제외했습니다.");
+    setHtml("result-note", bits.join(" "));
+
+    var ob = [];
+    if (!m.ok) {
+      ob.push("기초 정보를 입력하면 가격대별 오버행이 표시됩니다.");
+    } else if (!m.obList.length) {
+      ob.push("CB·워런트 물량이 없어 오버행이 없습니다. 유상증자 신주는 이미 유통 물량이라 오버행에서 제외했습니다.");
+    } else {
+      var acc = 0;
+      ob.push("가격이 <strong>" + m.obList.map(function (e, i) {
+        acc += e.exercised;
+        return priceFmt(e.effPrice, m.cur) + " 이상이면 누적 " + sharesFmt(acc) + " (" + pctFmt(m.S1 > 0 ? acc / m.S1 * 100 : 0, 1) + ")";
+      }).join(" → ") + "</strong>가 매도 대기 상태가 됩니다.");
+      if (m.obNow > 0) ob.push("현재가가 이미 전환가 위여서 <strong>" + sharesFmt(m.obNow) + "</strong>가 즉시 매도 가능한 인-더-머니 물량입니다.");
+      else ob.push("현재가가 전환가 아래여서 아직 전환 유인이 없는 상태입니다.");
+    }
+    setHtml("overhang-note", ob.join(" "));
+  }
+
+  /* ══════════ 차트 ══════════ */
+  function emptyMsg(text) { return '<div class="chart-empty">' + esc(text) + "</div>"; }
+
+  function svgShareBars(m) {
+    var W = 360, H = 124, left = 66, bw = W - left - 12, h = 22;
+    var maxV = Math.max(m.S1, 1);
+    var baseW = bw * (m.S0 / maxV), newW = bw * (m.newShares / maxV);
+    var out = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="희석 전후 발행주식수 비교">';
+    out += '<text x="0" y="30" class="sv-axis">희석 전</text>';
+    out += '<rect x="' + left + '" y="15" width="' + Math.max(baseW, 1).toFixed(1) + '" height="' + h + '" rx="5" class="sv-base"></rect>';
+    if (baseW > 92) out += '<text x="' + (left + 7) + '" y="' + (15 + h / 2 + 3.5) + '" class="sv-in">' + esc(sharesFmt(m.S0)) + "</text>";
+    out += '<text x="0" y="84" class="sv-axis">희석 후</text>';
+    out += '<rect x="' + left + '" y="69" width="' + Math.max(baseW, 1).toFixed(1) + '" height="' + h + '" rx="5" class="sv-base"></rect>';
+    if (newW > 0.4) out += '<rect x="' + (left + baseW).toFixed(1) + '" y="69" width="' + newW.toFixed(1) + '" height="' + h + '" rx="5" class="sv-new"></rect>';
+    if (baseW > 92) out += '<text x="' + (left + 7) + '" y="' + (69 + h / 2 + 3.5) + '" class="sv-in">' + esc(sharesFmt(m.S0)) + "</text>";
+    out += '<text x="' + (left + 4) + '" y="114" class="sv-val">' + esc(sharesFmt(m.S1)) + "</text>";
+    out += '<text x="' + (W - 2) + '" y="114" class="sv-anno" text-anchor="end">신주 ' + esc(signed(m.newShares, 0, "주")) + "</text>";
+    out += "</svg>";
+    return out;
+  }
+
+  function svgDonuts(m) {
+    var r = 33, c = 2 * Math.PI * r;
+    function donut(cx, p, label, cls) {
+      var shown = p > 0 ? Math.max(p, 0.6) : 0;
+      var len = c * shown / 100;
+      var s = "";
+      s += '<circle cx="' + cx + '" cy="44" r="' + r + '" fill="none" stroke-width="11" class="sv-track"></circle>';
+      if (len > 0.1) {
+        s += '<circle cx="' + cx + '" cy="44" r="' + r + '" fill="none" stroke-width="11" stroke-linecap="round" class="' + cls + '" ';
+        s += 'stroke-dasharray="' + len.toFixed(2) + " " + c.toFixed(2) + '" transform="rotate(-90 ' + cx + " 44)" + '"></circle>';
+      }
+      s += '<text x="' + cx + '" y="48" text-anchor="middle" class="sv-pct">' + esc(pctSmall(p)) + "</text>";
+      s += '<text x="' + cx + '" y="98" text-anchor="middle" class="sv-label">' + esc(label) + "</text>";
+      return s;
+    }
+    var out = '<svg viewBox="0 0 240 110" role="img" aria-label="내 지분율 희석 전후 비교">';
+    out += donut(62, m.stakeBefore, "희석 전", "sv-arc");
+    out += donut(178, m.stakeAfter, "희석 후", "sv-arc2");
+    out += "</svg>";
+    return out;
+  }
+
+  function svgPriceBars(m) {
+    var rows = [{ label: "현재가", value: m.P0, cls: "sv-now" }];
+    rows.push({ label: "희석 후 이론가", value: m.theo, cls: "sv-theo" });
+    if (m.cashTotal > 0) rows.push({ label: "자금 유입 반영", value: m.theoCash, cls: "sv-cash" });
+    if (m.myAvg > 0) rows.push({ label: "내 평단가", value: m.myAvg, cls: "sv-avg" });
+    var maxV = 1;
+    rows.forEach(function (r) { if (r.value > maxV) maxV = r.value; });
+    maxV = maxV * 1.05;
+    var W = 380, top = 8, rh = 27, left = 84, bw = 178;
+    var H = top + rows.length * rh + 6;
+    var out = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="현재가·희석 후 이론가·내 평단가 비교">';
+    rows.forEach(function (r, i) {
+      var y = top + i * rh;
+      var w = Math.max(bw * (r.value / maxV), 1);
+      out += '<text x="0" y="' + (y + 12) + '" class="sv-axis">' + esc(r.label) + "</text>";
+      out += '<rect x="' + left + '" y="' + (y + 1) + '" width="' + w.toFixed(1) + '" height="15" rx="4" class="' + r.cls + '"></rect>';
+      out += '<text x="' + (left + bw + 8) + '" y="' + (y + 12.5) + '" class="sv-val">' + esc(priceFmt(r.value, m.cur)) + "</text>";
+    });
+    out += "</svg>";
+    return out;
+  }
+
+  function svgOverhangLadder(m) {
+    if (!m.levels.length) return emptyMsg("CB·워런트를 추가하면 가격대별 오버행 레더가 표시됩니다");
+    var W = 360, top = 6, rh = 30, left = 74, bw = 152;
+    var maxPct = 1;
+    m.levels.forEach(function (l) { if (l.pct > maxPct) maxPct = l.pct; });
+    var H = top + m.levels.length * rh + 4;
+    var out = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="가격대별 오버행 물량">';
+    m.levels.forEach(function (l, i) {
+      var y = top + i * rh;
+      var w = Math.max(bw * (l.pct / maxPct), l.unlocked > 0 ? 2 : 0);
+      out += '<text x="0" y="' + (y + 14) + '" class="sv-axis">' + esc(priceFmt(l.price, m.cur)) + (l.isNow ? " ◆" : "") + "</text>";
+      out += '<rect x="' + left + '" y="' + (y + 4) + '" width="' + bw + '" height="14" rx="4" class="sv-obbar0"></rect>';
+      if (w > 0) out += '<rect x="' + left + '" y="' + (y + 4) + '" width="' + w.toFixed(1) + '" height="14" rx="4" class="sv-obar"></rect>';
+      out += '<text x="' + (left + bw + 6) + '" y="' + (y + 15) + '" class="sv-val">' + esc(pctFmt(l.pct, 1)) + "</text>";
+    });
+    out += "</svg>";
+    return out;
+  }
+
+  function renderCharts(m) {
+    setHtml("chart-shares", m.ok ? svgShareBars(m) : emptyMsg("발행주식수를 입력하면 막대 차트가 표시됩니다"));
+    setHtml("chart-donut", (m.ok && m.myQty > 0) ? svgDonuts(m) : emptyMsg("내 보유 수량을 입력하면 지분율 도넛이 표시됩니다"));
+    setHtml("chart-price", m.ok ? svgPriceBars(m) : emptyMsg("현재 주가를 입력하면 주가 비교 차트가 표시됩니다"));
+    setHtml("chart-overhang", m.ok ? svgOverhangLadder(m) : emptyMsg("기초 정보를 입력하면 오버행 레더가 표시됩니다"));
+  }
+
+  function renderTable(m) {
+    var body = $("detail-body");
+    if (!body) return;
+    if (!m.events.length) {
+      body.innerHTML = '<tr><td class="tbl-empty" colspan="6">이벤트를 추가하면 이벤트별 기여도가 표시됩니다.</td></tr>';
+      return;
+    }
+    body.innerHTML = m.events.map(function (e) {
+      var priceCell = priceFmt(e.effPrice, m.cur);
+      if (e.kind !== "rights" && e.adjust !== 100) priceCell += ' <span class="sv-note">(' + fmt(e.adjust, 0) + "%)</span>";
+      var tag = "";
+      if (e.name.indexOf(e.meta.short) < 0) {
+        tag = ' <span class="ev-tag ' + (e.kind === "rights" ? "tag-r" : (e.kind === "cb" ? "tag-c" : "tag-w")) + '" style="font-size:.6rem;padding:1px 5px;">' + e.meta.short + "</span>";
+      }
+      return "<tr>" +
+        '<td class="row-name">' + esc(e.name) + tag + "</td>" +
+        "<td>" + priceCell + "</td>" +
+        "<td>" + sharesFmt(e.maxShares) + "</td>" +
+        "<td>" + sharesFmt(e.exercised) + "</td>" +
+        "<td>" + pctFmt(e.contributionPct) + "</td>" +
+        "<td>" + (e.cash > 0 ? moneyShort(e.cash, m.cur) : "—") + "</td>" +
+        "</tr>";
+    }).join("");
+  }
+
+  function render() {
+    var m = computeModel(snapshot());
+    lastModel = m;
+    renderKpis(m);
+    renderCharts(m);
+    renderTable(m);
+    renderEventHints(m);
+    renderNote(m);
+  }
+
+  /* ══════════ 입력 동기화 ══════════ */
+  /* 통화를 바꾸면 금액 입력(주가·평단가·발행금액)을 참고 환율로 환산해 시나리오를 유지한다 */
+  var FX_KRW_PER_USD = 1380;
+  function convertCurrency(from, to) {
+    if (from === to) return;
+    var mul = from === "krw" ? 1 / FX_KRW_PER_USD : FX_KRW_PER_USD;
+    function money(v) { return roundTo(v * mul, 4); }
+    function amount(v) {
+      var base = v * CUR_UNIT[from];
+      return roundTo(base * mul / CUR_UNIT[to], 4);
+    }
+    state.base.price = money(state.base.price);
+    state.base.myAvg = money(state.base.myAvg);
+    state.events.forEach(function (e) {
+      e.price = money(e.price);
+      if (e.mode === "amount") e.amount = amount(e.amount);
+    });
+  }
+
+  function syncInputs() {
+    var b = state.base;
+    if ($("in-shares")) $("in-shares").value = b.shares ? String(b.shares) : "";
+    if ($("in-price")) $("in-price").value = b.price ? String(b.price) : "";
+    if ($("in-myqty")) $("in-myqty").value = b.myQty ? String(b.myQty) : "";
+    if ($("in-myavg")) $("in-myavg").value = b.myAvg ? String(b.myAvg) : "";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cur]"), function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-cur") === state.cur));
+    });
+    if ($("unit-price")) $("unit-price").textContent = CUR_PRICE_LABEL[state.cur];
+    if ($("unit-avg")) $("unit-avg").textContent = CUR_PRICE_LABEL[state.cur];
+  }
+
+  function applyPreset(key, silent) {
+    var p = PRESETS[key];
+    if (!p) return;
+    state.cur = p.cur;
+    state.base = { shares: p.base.shares, price: p.base.price, myQty: p.base.myQty, myAvg: p.base.myAvg };
+    state.events = p.events.map(function (e, i) {
+      return {
+        id: i + 1, kind: e.kind, name: e.name, mode: e.mode,
+        amount: e.amount, shares: e.shares, price: e.price,
+        repricing: e.repricing === undefined ? 100 : e.repricing,
+        ratio: e.ratio === undefined ? 100 : e.ratio
+      };
+    });
+    state.seq = state.events.length + 1;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-preset") === key));
+    });
+    syncInputs();
+    renderEvents();
+    if (!silent) toast("예시 시나리오를 불러왔습니다");
+  }
+
+  function addEvent(kind) {
+    var ev = defaultEvent(kind);
+    ev.id = state.seq++;
+    state.events.push(ev);
+    renderEvents();
+    toast(KIND_META[kind].short + " 이벤트를 추가했습니다");
+  }
+
+  function removeEvent(id) {
+    state.events = state.events.filter(function (e) { return String(e.id) !== String(id); });
+    renderEvents();
+  }
+
+  /* ══════════ 이벤트 핸들러 ══════════ */
+  function onBaseInput(e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === "in-shares") state.base.shares = toNum(t.value);
+    else if (t.id === "in-price") state.base.price = toNum(t.value);
+    else if (t.id === "in-myqty") state.base.myQty = toNum(t.value);
+    else if (t.id === "in-myavg") state.base.myAvg = toNum(t.value);
+    else return;
+    render();
+  }
+
+  function onEventsInput(e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var card = t.closest ? t.closest("[data-ev]") : null;
+    if (!card) return;
+    var ev = findEvent(card.getAttribute("data-ev"));
+    if (!ev) return;
+    var f = t.getAttribute("data-f");
+    if (!f) return;
+    if (f === "name") ev.name = t.value;
+    else if (f === "amount") ev.amount = toNum(t.value);
+    else if (f === "shares") ev.shares = toNum(t.value);
+    else if (f === "price") ev.price = toNum(t.value);
+    else if (f === "repricing") ev.repricing = clamp(toNum(t.value), 70, 100);
+    else if (f === "ratio") ev.ratio = clamp(toNum(t.value), 0, 100);
+    else return;
+    render();
+  }
+
+  function bind() {
+    var base = $("base-card");
+    if (base) {
+      base.addEventListener("input", onBaseInput);
+      base.addEventListener("change", onBaseInput);
+    }
+    var evBox = $("events");
+    if (evBox) {
+      evBox.addEventListener("input", onEventsInput);
+      evBox.addEventListener("change", onEventsInput);
+      evBox.addEventListener("click", function (e) {
+        var t = e.target;
+        if (!t || !t.getAttribute) return;
+        var del = t.getAttribute("data-del");
+        if (del) { removeEvent(del); return; }
+        var f = t.getAttribute("data-f");
+        var val = t.getAttribute("data-val");
+        if (!f || !val) return;
+        var card = t.closest ? t.closest("[data-ev]") : null;
+        if (!card) return;
+        var ev = findEvent(card.getAttribute("data-ev"));
+        if (!ev) return;
+        if (f === "kind" && KIND_META[val]) {
+          ev.kind = val;
+          if (val === "rights") ev.repricing = 100;
+          if (!ev.name || /^(CB|워런트|유상증자)\s/.test(ev.name)) ev.name = KIND_META[val].short + " " + (state.events.indexOf(ev) + 1);
+          renderEvents();
+        } else if (f === "mode" && (val === "amount" || val === "shares")) {
+          ev.mode = val;
+          renderEvents();
+        }
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-add]"), function (btn) {
+      btn.addEventListener("click", function () { addEvent(btn.getAttribute("data-add")); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function (btn) {
+      btn.addEventListener("click", function () { applyPreset(btn.getAttribute("data-preset")); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cur]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var cur = btn.getAttribute("data-cur");
+        if (!cur || cur === state.cur) return;
+        convertCurrency(state.cur, cur);
+        state.cur = cur;
+        syncInputs();
+        renderEvents();
+        toast(cur === "usd" ? "달러 기준으로 바꿨습니다 (참고 환율 1,380원/$)" : "원화 기준으로 바꿨습니다 (참고 환율 1,380원/$)");
+      });
+    });
+    if ($("x-cash")) {
+      $("x-cash").addEventListener("change", function () {
+        state.includeCash = !!$("x-cash").checked;
+        render();
+      });
+    }
+    if ($("reset-all")) $("reset-all").addEventListener("click", function () { applyPreset("cb"); });
+    if ($("copy-result")) {
+      $("copy-result").addEventListener("click", function () {
+        if (!lastModel) return;
+        copyText(buildResultText(lastModel), this, "시뮬레이션 결과를 복사했습니다");
+      });
+    }
+    if ($("save-image")) $("save-image").addEventListener("click", saveImage);
+  }
+
+  /* ══════════ 복사 / 이미지 ══════════ */
+  function copyText(text, btn, msg) {
+    var done = function () {
+      toast(msg || "복사했습니다");
+      if (btn && btn.tagName === "BUTTON") {
+        if (!btn.getAttribute("data-label")) btn.setAttribute("data-label", btn.textContent);
+        btn.textContent = "✓ 복사됨";
+        setTimeout(function () { btn.textContent = btn.getAttribute("data-label"); }, 1600);
+      }
+    };
+    var fail = function () { toast("복사가 차단되었습니다. 결과 이미지 저장을 이용해 주세요"); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done, fail); });
+        return;
+      }
+    } catch (err) { /* fallthrough */ }
+    fallbackCopy(text, done, fail);
+  }
+  function fallbackCopy(text, done, fail) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "readonly");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand && document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (ok) done(); else if (fail) fail();
+    } catch (err) { if (fail) fail(); }
+  }
+
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function saveImage() {
+    var m = lastModel;
+    if (!m) return;
+    if (!m.ok) { toast("기초 정보를 먼저 입력하세요"); return; }
+    try {
+      var c = document.createElement("canvas");
+      c.width = 1080; c.height = 1350;
+      var g = c.getContext("2d");
+      if (!g) throw new Error("no canvas");
+      var bg = g.createLinearGradient(0, 0, 1080, 1350);
+      bg.addColorStop(0, "#0b1020");
+      bg.addColorStop(1, "#161033");
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 1080, 1350);
+
+      g.fillStyle = "#8b8bff";
+      g.font = "700 30px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+      g.fillText("희석 시뮬레이터", 72, 96);
+      g.fillStyle = "rgba(233,238,251,.55)";
+      g.font = "600 24px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+      g.fillText("CB · 유상증자 · 워런트 희석 충격", 72, 136);
+
+      g.fillStyle = "#e9eefb";
+      g.font = "800 44px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+      g.fillText("기존 주주 지분 희석률", 72, 240);
+      g.fillStyle = m.dilutionPct >= 30 ? "#fb7185" : (m.dilutionPct >= 15 ? "#fbbf24" : "#34d399");
+      g.font = "900 130px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+      g.fillText(pctFmt(m.dilutionPct), 66, 370);
+
+      var rows = [
+        ["발행주식수", sharesFmt(m.S0) + " → " + sharesFmt(m.S1)],
+        ["희석 신주", sharesFmt(m.newShares) + " (" + signed(m.dilutionOnBasePct, 2, "%") + ")"],
+        ["희석 후 이론가", priceFmt(m.theo, m.cur) + "  (현재가 " + priceFmt(m.P0, m.cur) + ")"],
+        ["오버행 물량", sharesFmt(m.obShares) + " (" + pctFmt(m.obPct, 1) + ")"]
+      ];
+      if (m.myAvg > 0) rows.push(["내 평단가", priceFmt(m.myAvg, m.cur) + " · " + bepText(m.bepAfter)]);
+      var y = 470;
+      rows.forEach(function (r) {
+        roundRect(g, 64, y - 44, 952, 82, 18);
+        g.fillStyle = "rgba(233,238,251,.06)";
+        g.fill();
+        g.fillStyle = "rgba(233,238,251,.6)";
+        g.font = "700 24px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+        g.fillText(r[0], 92, y);
+        g.fillStyle = "#e9eefb";
+        g.font = "800 30px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+        g.fillText(r[1], 400, y + 1);
+        y += 100;
+      });
+
+      g.fillStyle = "rgba(233,238,251,.5)";
+      g.font = "600 22px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+      g.fillText("yunhaer.github.io/dilution-sim", 72, 1250);
+      g.fillText("투자 판단 참고용 시뮬레이션 · 실제 주가는 시장 수급에 따라 달라집니다", 72, 1286);
+
+      var url = c.toDataURL("image/png");
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "dilution-sim-result.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast("결과 카드 이미지를 저장했습니다");
+    } catch (err) {
+      toast("이 브라우저에서는 이미지 저장이 지원되지 않습니다. 결과 복사를 이용하세요");
+    }
+  }
+
+  /* ══════════ 시작 ══════════ */
+  bind();
+  applyPreset("cb", true);
+  if ($("x-cash")) $("x-cash").checked = false;
+})();
+</script>
+</body>
+</html>
