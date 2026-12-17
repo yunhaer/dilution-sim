@@ -1,6 +1,6 @@
 # ⚖️ CB·유상증자·워런트 희석 시뮬레이터 (웹도구 2호)
 
-**배포 주소: <https://yunhaer.github.io/dilution-sim/>** (GitHub Pages, `main` 브랜치 루트 · 2026-12-16 배포 완료)
+**배포 주소: <https://yunhaer.com/dilution-sim/>** (GitHub Pages, `main` 브랜치 루트 · 2026-12-16 배포 완료)
 
 전환사채(CB)·신주인수권부사채(BW)·워런트·유상증자 공시가 뜨면 **① 기존 주주 지분 희석률 ② 오버행(매도 대기 물량) ③ 희석 후 이론 주가 ④ 내 평단가 기준 본전까지 필요한 상승률**을 슬라이더로 즉시 계산하는 **순수 정적 웹사이트**입니다.
 서버·빌드·데이터베이스·외부 라이브러리가 전혀 없어서 파일을 그대로 올리면 바로 동작합니다.
@@ -62,9 +62,9 @@ python3 -m http.server 8000
    ```
 2. 저장소 **Settings → Pages** → Source: `Deploy from a branch` / `main` / `/ (root)` → Save
    (또는 `gh api -X POST repos/yunhaer/dilution-sim/pages -f source[branch]=main -f source[path]=/`)
-3. 1~2분 뒤 <https://yunhaer.github.io/dilution-sim/> 접속 확인.
+3. 1~2분 뒤 <https://yunhaer.com/dilution-sim/> 접속 확인.
 
-- `canonical`·`og:url`·`og:image`·`sitemap.xml`·`robots.txt`는 이미 `https://yunhaer.github.io/dilution-sim/` 기준으로 맞춰져 있습니다. **저장소 이름을 다르게 만들면 이 5곳의 주소를 함께 바꿔 주세요.**
+- `canonical`·`og:url`·`og:image`·`sitemap.xml`·`robots.txt`는 이미 `https://yunhaer.com/dilution-sim/` 기준으로 맞춰져 있습니다. **저장소 이름을 다르게 만들면 이 5곳의 주소를 함께 바꿔 주세요.**
 - 다른 도메인을 연결하면 `index.html`의 `canonical`/`og:url`/`og:image`, `privacy.html`의 `canonical`, `robots.txt`의 `Sitemap`, `sitemap.xml`의 `loc`를 교체합니다.
 
 ## 5. 배포 후 체크리스트
